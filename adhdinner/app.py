@@ -5,10 +5,14 @@
 
 from __future__ import annotations
 
+import os
 import re
+import time
+from collections import defaultdict, deque
 from urllib.parse import urlparse
 
 from markupsafe import Markup, escape
+from werkzeug.middleware.proxy_fix import ProxyFix
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from . import db
@@ -16,7 +20,39 @@ from .parse import FetchError, Recipe, fetch_recipe, recipe_from_text
 from .table import _STOP, Node, _singular, build, count_ops, grid
 
 app = Flask(__name__)
+# Behind Fly's proxy: trust its forwarded scheme/host so absolute URLs (share links, og:url) are https.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
+
+# Per-IP limits on the endpoints that fetch URLs or write to the database: (max requests, window seconds).
+# In memory is fine: the Dockerfile runs a single worker process.
+RATE_LIMITS = {"preview": (10, 60), "save": (10, 60)}
+_hits: dict[tuple[str, str], deque] = defaultdict(deque)
+
+
+def _client_ip() -> str:
+    return request.headers.get("Fly-Client-IP") or request.remote_addr or "unknown"
+
+
+@app.before_request
+def _rate_limit():
+    limit = RATE_LIMITS.get(request.endpoint) if request.method == "POST" else None
+    if not limit:
+        return None
+    max_hits, window = limit
+    now = time.monotonic()
+    hits = _hits[(request.endpoint, _client_ip())]
+    while hits and now - hits[0] > window:
+        hits.popleft()
+    if len(hits) >= max_hits:
+        retry = int(window - (now - hits[0])) + 1
+        return (render_template("add.html", error="That is a lot of requests at once. Please wait a minute and try again."),
+                429, {"Retry-After": str(retry)})
+    hits.append(now)
+    if len(_hits) > 5000:  # drop idle IPs so the dict cannot grow without bound
+        for key in [k for k, v in _hits.items() if not v or now - v[-1] > 3600]:
+            del _hits[key]
+    return None
 
 
 _UNIT_RE = re.compile(r"(?<![A-Za-z])(cups?|tsp|tbsp|teaspoons?|tablespoons?)(?![A-Za-z])", re.I)
@@ -49,7 +85,10 @@ FEEDBACK_URL = ("https://docs.google.com/forms/d/e/1FAIpQLSe0Vfloptp1KFf5ue1PLbJ
 
 @app.context_processor
 def _site_links():
-    return {"FEEDBACK_URL": FEEDBACK_URL}
+    ga_id = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+    if not re.fullmatch(r"G-[A-Z0-9]{4,20}", ga_id):
+        ga_id = ""  # unset or malformed: no analytics tag
+    return {"FEEDBACK_URL": FEEDBACK_URL, "GA_ID": ga_id}
 
 
 def _lines(text: str) -> list[str]:

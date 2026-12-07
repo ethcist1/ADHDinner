@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% set og_title = recipe.title ~ " · ADHDinner" %}
+{% set og_image = recipe.image_url %}
 {% block title %}{{ recipe.title }} &middot; ADHDinner{% endblock %}
 {% block content %}
 <article class="card">

@@ -11,6 +11,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("ADHDINNER_DB", str(tmp_path / "test.db"))
     from adhdinner.app import app
+    from adhdinner import app as app_module
+    app_module._hits.clear()
     return app.test_client()
 
 
@@ -221,3 +223,22 @@ def test_preview_title_label_has_no_word_recipe(client, monkeypatch):
     monkeypatch.setattr("adhdinner.app.fetch_recipe", fake_fetch)
     page = client.post("/preview", data={"url": "https://example.com/soup"}).get_data(as_text=True)
     assert "Recipe title" not in page and 'class="title-field">Title' in page
+
+
+def test_analytics_tag_only_with_valid_id(client, monkeypatch):
+    monkeypatch.delenv("GA_MEASUREMENT_ID", raising=False)
+    assert "googletagmanager" not in client.get("/").get_data(as_text=True)
+    monkeypatch.setenv("GA_MEASUREMENT_ID", "G-89QG63J4RJ")
+    assert "id=G-89QG63J4RJ" in client.get("/").get_data(as_text=True)
+    monkeypatch.setenv("GA_MEASUREMENT_ID", "\"><script>")
+    assert "googletagmanager" not in client.get("/").get_data(as_text=True)
+
+
+def test_rate_limit_on_preview(client):
+    codes = [client.post("/preview", data={}).status_code for _ in range(11)]
+    assert codes[:10] == [422] * 10
+    last = client.post("/preview", data={})
+    assert last.status_code == 429 and int(last.headers["Retry-After"]) > 0
+    # a different client IP is unaffected, and reads are never limited
+    assert client.post("/preview", data={}, headers={"Fly-Client-IP": "203.0.113.9"}).status_code == 422
+    assert client.get("/").status_code == 200

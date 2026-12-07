@@ -1,9 +1,13 @@
 {% extends "base.html" %}
 {% from "_table.html" import recipe_table %}
+{% set og_title = recipe.title ~ " · ADHDinner" %}
+{% set og_desc = "An easy dinner as a simple table: " ~ ([("Prep " ~ recipe.prep_time) if recipe.prep_time, ("Cook " ~ recipe.cook_time) if recipe.cook_time, ("Serves " ~ recipe.servings) if recipe.servings] | select | join(" · ") or "ingredients and steps side by side") ~ ". Recipe by " ~ source_label ~ "." %}
+{% set og_image = recipe.image_url %}
 {% block title %}{{ recipe.title }} &middot; ADHDinner{% endblock %}
 {% block content %}
 {% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
 <h1>{{ recipe.title }}</h1>
+<p class="credit-line">Recipe by <a href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">{{ source_label }} &rarr;</a></p>
 <p class="meta">
   {% if recipe.servings %}Serves {{ recipe.servings }}{% endif %}
   {% if recipe.prep_time %}&middot; Prep {{ recipe.prep_time }}{% endif %}
@@ -16,7 +20,36 @@
 {% if view %}{{ recipe_table(view) }}{% else %}<p>This recipe has no table.</p>{% endif %}
 
 <p class="original"><a href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">Full recipe at {{ source_label }} &rarr;</a></p>
+
+{% set page_url = request.url %}
+<div class="share" data-title="{{ recipe.title }}">
+  <span class="quiet">Share:</span>
+  <button type="button" class="chip share-native" hidden>Share&hellip;</button>
+  <a class="chip" href="https://wa.me/?text={{ (recipe.title ~ ' ' ~ page_url) | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="chip" href="https://www.facebook.com/sharer/sharer.php?u={{ page_url | urlencode }}" target="_blank" rel="noopener">Facebook</a>
+  <a class="chip" href="https://twitter.com/intent/tweet?text={{ recipe.title | urlencode }}&amp;url={{ page_url | urlencode }}" target="_blank" rel="noopener">X</a>
+  <a class="chip" href="mailto:?subject={{ recipe.title | urlencode }}&amp;body={{ page_url | urlencode }}">Email</a>
+  <button type="button" class="chip share-copy">Copy link</button>
+</div>
+
 <p class="actions">
   <a class="button secondary" href="{{ url_for('random_recipe', **{'not': recipe.id}) }}">Pick something else</a>
 </p>
+<script>
+(function () {
+  var box = document.querySelector(".share");
+  if (!box) return;
+  var data = { title: box.dataset.title, url: location.href };
+  var native = box.querySelector(".share-native");
+  if (navigator.share) {
+    native.hidden = false;
+    native.addEventListener("click", function () { navigator.share(data).catch(function () {}); });
+  }
+  var copy = box.querySelector(".share-copy");
+  copy.addEventListener("click", function () {
+    var done = function () { copy.textContent = "Copied!"; setTimeout(function () { copy.textContent = "Copy link"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(done, function () {});
+  });
+})();
+</script>
 {% endblock %}

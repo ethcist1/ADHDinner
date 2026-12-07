@@ -15,7 +15,8 @@ body {
   display: flex; flex-direction: column; min-height: 100vh;
 }
 header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.25rem; }
-.brand { font-weight: 800; font-size: 1.25rem; color: var(--accent); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.25rem; color: var(--accent); text-decoration: none; }
+.brand-logo { display: block; width: 48px; height: 48px; }
 nav a { margin-left: 1rem; color: var(--quiet); }
 main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
 footer { padding: 1rem 1.25rem; color: var(--quiet); font-size: .85rem; text-align: center; }
@@ -78,6 +79,10 @@ details.edit { border: 2px solid var(--line); border-radius: 8px; padding: .25re
 .card .photo { border-radius: 0; max-height: 320px; }
 .card-body { padding: .5rem 1.5rem 1.5rem; text-align: center; }
 .card-body .actions { justify-content: center; }
+.credit-line { margin: -.25rem 0 .5rem; }
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.25rem; }
+.share .chip { cursor: pointer; font: inherit; }
+.share [hidden] { display: none; }
 .original { margin: 1rem 0 0; }
 .original a { color: var(--quiet); }
 

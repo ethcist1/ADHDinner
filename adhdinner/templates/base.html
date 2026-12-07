@@ -4,11 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ADHDinner{% endblock %}</title>
+  {% if GA_ID %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_ID }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "{{ GA_ID }}");
+  </script>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {# Child templates may set og_title / og_desc / og_image at their top level. #}
+  {% set og_title = og_title | default("ADHDinner") %}
+  {% set og_desc = og_desc | default("One easy dinner suggestion at a time, laid out as a table so you never jump between ingredients and steps. Built for low-energy evenings.") %}
+  {% set og_image = og_image | default(url_for('static', filename='og-image.png', _external=True)) %}
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <meta name="description" content="{{ og_desc }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <meta property="og:site_name" content="ADHDinner">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ og_title }}">
+  <meta property="og:description" content="{{ og_desc }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+  <meta name="twitter:card" content="{{ 'summary' if og_image.endswith('/og-image.png') else 'summary_large_image' }}">
+  <meta name="twitter:title" content="{{ og_title }}">
+  <meta name="twitter:description" content="{{ og_desc }}">
+  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
 </head>
 <body>
   <header>
-    <a class="brand" href="{{ url_for('home') }}">ADHDinner</a>
+    <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="48" height="48" alt="">ADHDinner</a>
     <nav>
       <a href="{{ url_for('add') }}">Share a recipe</a>
       <a href="{{ url_for('browse') }}">All recipes</a>
