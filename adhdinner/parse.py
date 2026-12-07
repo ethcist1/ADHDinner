@@ -35,6 +35,7 @@ class Recipe:
     servings: str = ""
     prep_time: str = ""
     cook_time: str = ""
+    image_url: str = ""
 
     def __post_init__(self):
         self.ingredients = self.ingredients or []
@@ -76,6 +77,9 @@ def fetch_html(url: str, timeout: int = 15) -> str:
             if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
                 url = urljoin(url, resp.headers["Location"])
                 continue
+            if resp.status_code in (401, 403, 429):
+                raise FetchError(f"That site won't let us read it automatically (HTTP {resp.status_code}). "
+                                 "Paste the recipe text instead.")
             if resp.status_code >= 400:
                 raise FetchError(f"Couldn't fetch that page (HTTP {resp.status_code}).")
             body = b""
@@ -167,6 +171,30 @@ def _steps(node) -> list[str]:
     return out
 
 
+def _first_image(value) -> str:
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        return next((u for u in map(_first_image, value) if u), "")
+    if isinstance(value, dict):
+        return _first_image(value.get("url") or value.get("contentUrl") or "")
+    return ""
+
+
+def _image_url(soup: BeautifulSoup, ld_image, page_url: str) -> str:
+    """Photo link: the recipe's own image, else the page's social-preview image."""
+    candidates = [_first_image(ld_image)]
+    for attrs in ({"property": "og:image"}, {"name": "twitter:image"}):
+        meta = soup.find("meta", attrs=attrs)
+        candidates.append(meta.get("content", "").strip() if meta else "")
+    for candidate in candidates:
+        if candidate:
+            full = urljoin(page_url, candidate)
+            if urlparse(full).scheme in ("http", "https"):
+                return full
+    return ""
+
+
 def _site_name(soup: BeautifulSoup, recipe: dict, url: str) -> str:
     meta = soup.find("meta", attrs={"property": "og:site_name"})
     if meta and meta.get("content"):
@@ -205,6 +233,7 @@ def recipe_from_html(html: str, url: str = "") -> Recipe:
             servings=_text(servings),
             prep_time=_iso_duration(found.get("prepTime")),
             cook_time=_iso_duration(found.get("cookTime")),
+            image_url=_image_url(soup, found.get("image"), url),
         )
         if recipe.ingredients and recipe.steps:
             return recipe
@@ -212,7 +241,9 @@ def recipe_from_html(html: str, url: str = "") -> Recipe:
     # No usable structured data: treat the page text like a paste.
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
+    image = _image_url(soup, None, url)
     recipe = recipe_from_text(soup.get_text("\n"))
+    recipe.image_url = image
     recipe.source_url = url
     recipe.source_name = _site_name(soup, {}, url)
     if not recipe.title:

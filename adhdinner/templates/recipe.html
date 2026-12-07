@@ -2,6 +2,7 @@
 {% from "_table.html" import recipe_table %}
 {% block title %}{{ recipe.title }} &middot; ADHDinner{% endblock %}
 {% block content %}
+{% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
 <h1>{{ recipe.title }}</h1>
 <p class="meta">
   {% if recipe.servings %}Serves {{ recipe.servings }}{% endif %}
@@ -10,10 +11,12 @@
   {% if recipe.submitted_by %}&middot; Shared by {{ recipe.submitted_by }}{% endif %}
 </p>
 
+{% if recipe.tags %}<p class="badges">{% for t in recipe.tags %}<span class="badge">{{ tag_labels[t] }}</span>{% endfor %}</p>{% endif %}
+
 {% if view %}{{ recipe_table(view) }}{% else %}<p>This recipe has no table.</p>{% endif %}
 
+<p class="original"><a href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">Full recipe at {{ source_label }} &rarr;</a></p>
 <p class="actions">
-  <a class="button" href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">Full recipe at {{ source_label }}</a>
-  <a class="button secondary" href="{{ url_for('random_recipe', **{'not': recipe.id}) }}">Pick again</a>
+  <a class="button secondary" href="{{ url_for('random_recipe', **{'not': recipe.id}) }}">Pick something else</a>
 </p>
 {% endblock %}

@@ -1,30 +1,57 @@
 {% extends "base.html" %}
 {% from "_table.html" import recipe_table %}
-{% block title %}Preview &middot; ADHDinner{% endblock %}
+{% block title %}Review &middot; ADHDinner{% endblock %}
 {% block content %}
-<h1>Check the table</h1>
-{% if view %}{{ recipe_table(view) }}{% endif %}
-
-<p class="quiet">The rules sometimes get it wrong (for example a step that calls an ingredient by another name).
-  Fix the lists below and rebuild. Your step text is only used to build the table &mdash; it is never saved or shown.</p>
+{% set needs_fix = not recipe.title or not recipe.source_url %}
+<p class="review">Please review to make sure this looks correct.</p>
 
 <form method="post" class="stack">
-  <label>Title <input type="text" name="title" value="{{ recipe.title }}" required></label>
-  <label>Link to the original recipe (required)
-    <input type="url" name="url" value="{{ recipe.source_url }}" required></label>
-  <label>Site name <input type="text" name="source_name" value="{{ recipe.source_name }}"></label>
-  <div class="row">
-    <label>Serves <input type="text" name="servings" value="{{ recipe.servings }}"></label>
-    <label>Prep <input type="text" name="prep_time" value="{{ recipe.prep_time }}"></label>
-    <label>Cook <input type="text" name="cook_time" value="{{ recipe.cook_time }}"></label>
-  </div>
+  <h1>{{ recipe.title or "Untitled recipe" }}</h1>
+  {% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+
+  {% if recipe.source_url %}
+  <p class="source">Original recipe: <a href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">{{ recipe.source_url }}</a></p>
+  <input type="hidden" name="url" value="{{ recipe.source_url }}">
+  {% endif %}
+
+  {% if view %}{{ recipe_table(view) }}{% endif %}
+
+  <fieldset class="tags">
+    <legend>Dietary tags (only tick what you're sure of)</legend>
+    {% for slug, label in tags.items() %}
+    <label class="check"><input type="checkbox" name="tags" value="{{ slug }}"{% if slug in selected %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <details class="edit"{% if needs_fix %} open{% endif %}>
+    <summary>Something wrong? Edit</summary>
+    <p class="quiet">The table is built automatically, so it can get things wrong &mdash; for example when a step
+      calls an ingredient by a different name. Change the lists below, then press <strong>Rebuild table</strong>.
+      Your step text is only used to build the table; it is never saved or shown.</p>
+    <div class="stack">
+      <label>Title <input type="text" name="title" value="{{ recipe.title }}" required></label>
+      {% if not recipe.source_url %}
+      <label>Link to the original recipe (required)
+        <input type="url" name="url" value="" placeholder="https://..." required></label>
+      {% endif %}
+      <label>Photo link (optional &mdash; clear it to remove the photo)
+        <input type="url" name="image_url" value="{{ recipe.image_url }}" placeholder="https://..."></label>
+      <label>Site name <input type="text" name="source_name" value="{{ recipe.source_name }}"></label>
+      <div class="row">
+        <label>Serves <input type="text" name="servings" value="{{ recipe.servings }}"></label>
+        <label>Prep <input type="text" name="prep_time" value="{{ recipe.prep_time }}"></label>
+        <label>Cook <input type="text" name="cook_time" value="{{ recipe.cook_time }}"></label>
+      </div>
+      <label>Ingredients (one per line)
+        <textarea name="ingredients" rows="10">{{ recipe.ingredients | join('\n') }}</textarea></label>
+      <label>Steps (one per line)
+        <textarea name="steps" rows="10">{{ recipe.steps | join('\n') }}</textarea></label>
+      <p><button class="button secondary" type="submit" formaction="{{ url_for('preview') }}">Rebuild table</button></p>
+    </div>
+  </details>
+
   <input type="hidden" name="submitted_by" value="{{ submitted_by }}">
-  <label>Ingredients (one per line)
-    <textarea name="ingredients" rows="10">{{ recipe.ingredients | join('\n') }}</textarea></label>
-  <label>Steps (one per line)
-    <textarea name="steps" rows="10">{{ recipe.steps | join('\n') }}</textarea></label>
   <p class="actions">
-    <button class="button secondary" type="submit" formaction="{{ url_for('preview') }}">Rebuild table</button>
     <button class="button" type="submit" formaction="{{ url_for('save') }}">Save to ADHDinner</button>
   </p>
 </form>

@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}All recipes &middot; ADHDinner{% endblock %}
 {% block content %}
-<h1>All recipes</h1>
+<h1>All recipes{% if diet %} &middot; {{ tags[diet] }}{% endif %}</h1>
+<p class="quiet">Show:
+  <a class="chip{% if not diet %} on{% endif %}" href="{{ url_for('browse') }}">All</a>
+  {% for slug, label in tags.items() %}<a class="chip{% if diet == slug %} on{% endif %}" href="{{ url_for('browse', diet=slug) }}">{{ label }}</a>{% endfor %}
+</p>
 {% if recipes %}
 <ul class="list">
   {% for r in recipes %}
@@ -9,6 +13,6 @@
   {% endfor %}
 </ul>
 {% else %}
-<p>Nothing here yet. <a href="{{ url_for('add') }}">Add the first recipe.</a></p>
+<p>{% if diet %}No {{ tags[diet]|lower }} recipes yet. {% endif %}Nothing here yet. <a href="{{ url_for('add') }}">Add the first recipe.</a></p>
 {% endif %}
 {% endblock %}

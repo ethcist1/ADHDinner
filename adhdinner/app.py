@@ -8,18 +8,50 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse
 
+from markupsafe import Markup, escape
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from . import db
 from .parse import FetchError, Recipe, fetch_recipe, recipe_from_text
-from .table import Node, build, count_ops, grid
+from .table import _STOP, Node, _singular, build, count_ops, grid
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
 
 
+_UNIT_RE = re.compile(r"(?<![A-Za-z])(cups?|tsp|tbsp|teaspoons?|tablespoons?)(?![A-Za-z])", re.I)
+
+
+_PIECES_RE = re.compile(r"\([^)]*\)|[A-Za-z]+|[^A-Za-z(]+|\(")
+
+
+@app.template_filter("ingredient_html")
+def ingredient_html(text: str) -> Markup:
+    """Bold the ingredient name ("onion"), italicise cup / teaspoon / tablespoon
+    so they're hard to mix up, and leave amounts and prep notes plain."""
+    out, in_name = [], True  # after the first comma it's prep notes, e.g. ", diced small"
+    for piece in _PIECES_RE.findall(text):
+        safe = escape(piece)
+        if piece.isalpha() and _UNIT_RE.fullmatch(piece):
+            out.append(f"<em>{safe}</em>")
+        elif piece.isalpha() and in_name and _singular(piece.lower()) not in _STOP:
+            out.append(f"<strong>{safe}</strong>")
+        else:
+            out.append(str(safe))
+            if not piece.startswith("(") and "," in piece:
+                in_name = False
+    return Markup("".join(out))
+
+
 def _lines(text: str) -> list[str]:
     return [line.strip() for line in (text or "").splitlines() if line.strip()]
+
+
+def _clean_tags(values: list[str]) -> list[str]:
+    tags = [t for t in db.TAGS if t in values]  # canonical order, unknown values dropped
+    if "vegan" in tags and "vegetarian" not in tags:
+        tags.insert(0, "vegetarian")
+    return tags
 
 
 def _is_web_url(url: str) -> bool:
@@ -42,15 +74,27 @@ def _table_view(table: dict) -> dict | None:
 
 @app.get("/")
 def home():
-    return render_template("home.html", count=db.count())
+    return render_template("home.html", count=db.count(), tags=db.TAGS)
 
 
 @app.get("/random")
 def random_recipe():
-    recipe_id = db.random_id(exclude=request.args.get("not", type=int))
+    diet = request.args.get("diet")
+    diet = diet if diet in db.TAGS else None
+    recipe_id = db.random_id(exclude=request.args.get("not", type=int), tag=diet)
     if recipe_id is None:
-        return redirect(url_for("add"))
-    return redirect(url_for("show", recipe_id=recipe_id))
+        return redirect(url_for("browse", diet=diet) if diet else url_for("add"))
+    return redirect(url_for("card", recipe_id=recipe_id, diet=diet))  # card first, recipe is a separate step
+
+
+@app.get("/c/<int:recipe_id>")
+def card(recipe_id: int):
+    recipe = db.get(recipe_id)
+    if recipe is None:
+        abort(404)
+    diet = request.args.get("diet")
+    return render_template("card.html", recipe=recipe, tag_labels=db.TAGS,
+                           diet=diet if diet in db.TAGS else None)
 
 
 @app.get("/r/<int:recipe_id>")
@@ -60,12 +104,14 @@ def show(recipe_id: int):
         abort(404)
     label = recipe["source_name"] or urlparse(recipe["source_url"]).hostname or "the original"
     return render_template("recipe.html", recipe=recipe, view=_table_view(recipe["table"]),
-                           source_label=label)
+                           source_label=label, tag_labels=db.TAGS)
 
 
 @app.get("/all")
 def browse():
-    return render_template("all.html", recipes=db.all_recipes())
+    diet = request.args.get("diet")
+    diet = diet if diet in db.TAGS else None
+    return render_template("all.html", recipes=db.all_recipes(diet), diet=diet, tags=db.TAGS)
 
 
 @app.get("/add")
@@ -91,6 +137,7 @@ def preview():
             servings=form.get("servings", "").strip(),
             prep_time=form.get("prep_time", "").strip(),
             cook_time=form.get("cook_time", "").strip(),
+            image_url=form.get("image_url", "").strip(),
         )
     elif pasted:
         recipe = recipe_from_text(pasted)
@@ -118,6 +165,7 @@ def preview():
     return render_template(
         "preview.html", recipe=recipe, view=_table_view(result.to_dict()),
         submitted_by=form.get("submitted_by", ""),
+        tags=db.TAGS, selected=_clean_tags(form.getlist("tags")),
     )
 
 
@@ -133,6 +181,7 @@ def save():
     existing = db.find_by_url(url)
     if existing:
         return redirect(url_for("show", recipe_id=existing["id"]))
+    image = form.get("image_url", "").strip()
     result = build(_lines(form.get("ingredients", "")), _lines(form.get("steps", "")))
     if result.tree is None:
         abort(400, "No ingredients found.")
@@ -144,6 +193,8 @@ def save():
         servings=form.get("servings", "").strip()[:40],
         prep_time=form.get("prep_time", "").strip()[:40],
         cook_time=form.get("cook_time", "").strip()[:40],
+        image_url=image if _is_web_url(image) else "",
         submitted_by=form.get("submitted_by", "").strip()[:60],
+        tags=",".join(_clean_tags(form.getlist("tags"))),
     )
     return redirect(url_for("show", recipe_id=recipe_id))

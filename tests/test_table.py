@@ -23,6 +23,7 @@ def test_jsonld_parsing():
     assert r.title == "50 Clove Garlic Soup"
     assert r.source_name == "Example Eats"
     assert (r.servings, r.prep_time, r.cook_time) == ("5", "20 min", "25 min")
+    assert r.image_url == "https://example.com/soup.jpg"
     assert len(r.ingredients) == 13
     assert r.ingredients[1].startswith("1 2/3 cups / 250g peeled garlic cloves (50–60)")
     assert r.steps[-1] == "Ladle soup into bowls, sprinkle with crumbs and serve hot."

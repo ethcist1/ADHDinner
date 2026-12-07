@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }} &middot; ADHDinner{% endblock %}
+{% block content %}
+<article class="card">
+  {% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+  <div class="card-body">
+    <h1>{{ recipe.title }}</h1>
+    <p class="meta">
+      {% if recipe.prep_time %}Prep {{ recipe.prep_time }}{% endif %}
+      {% if recipe.cook_time %}&middot; Cook {{ recipe.cook_time }}{% endif %}
+      {% if recipe.servings %}&middot; Serves {{ recipe.servings }}{% endif %}
+    </p>
+    {% if recipe.tags %}<p class="badges">{% for t in recipe.tags %}<span class="badge">{{ tag_labels[t] }}</span>{% endfor %}</p>{% endif %}
+    <p class="actions">
+      <a class="button" href="{{ url_for('show', recipe_id=recipe.id) }}">Show me the recipe</a>
+      <a class="button secondary" href="{{ url_for('random_recipe', diet=diet, **{'not': recipe.id}) }}">Pick again</a>
+    </p>
+  </div>
+</article>
+{% endblock %}
