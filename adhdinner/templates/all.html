@@ -9,7 +9,19 @@
 {% if recipes %}
 <ul class="list">
   {% for r in recipes %}
-  <li><a href="{{ url_for('show', recipe_id=r.id) }}">{{ r.title }}</a>{% if r.source_name %} <span class="quiet">&middot; {{ r.source_name }}</span>{% endif %}</li>
+  <li{% if r.image_url %} class="has-thumb"{% endif %}>
+    {% if r.image_url %}<a class="thumb-link" href="{{ url_for('show', recipe_id=r.id) }}" tabindex="-1" aria-hidden="true"><img class="thumb" src="{{ r.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>{% endif %}
+    <div class="list-body">
+    <a class="list-title" href="{{ url_for('show', recipe_id=r.id) }}">{{ r.title }}</a>
+    {% set info = [] %}
+    {% if r.prep_time %}{% set _ = info.append("Prep " ~ r.prep_time) %}{% endif %}
+    {% if r.cook_time %}{% set _ = info.append("Cook " ~ r.cook_time) %}{% endif %}
+    {% if r.servings %}{% set _ = info.append("Serves " ~ r.servings) %}{% endif %}
+    {% if r.source_name %}{% set _ = info.append(r.source_name) %}{% endif %}
+    {% if info %}<span class="quiet list-meta">{{ info | join(" · ") }}</span>{% endif %}
+    {% if r.tags %}<span class="badges">{% for t in r.tags %}<span class="badge">{{ tags[t] }}</span>{% endfor %}</span>{% endif %}
+    </div>
+  </li>
   {% endfor %}
 </ul>
 {% else %}

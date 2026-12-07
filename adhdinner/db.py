@@ -110,10 +110,14 @@ def all_recipes(tag: str | None = None) -> list[dict]:
     tag_sql, tag_params = (f" WHERE {_HAS_TAG}", [f"%,{tag},%"]) if tag in TAGS else ("", [])
     with closing(connect()) as conn:
         rows = conn.execute(
-            f"SELECT id, title, source_name, created_at FROM recipes{tag_sql} ORDER BY title COLLATE NOCASE",
+            "SELECT id, title, source_name, servings, prep_time, cook_time, tags, image_url, created_at "
+            f"FROM recipes{tag_sql} ORDER BY title COLLATE NOCASE",
             tag_params,
         ).fetchall()
-        return [dict(r) for r in rows]
+        recipes = [dict(r) for r in rows]
+        for recipe in recipes:
+            recipe["tags"] = [t for t in recipe["tags"].split(",") if t in TAGS]
+        return recipes
 
 
 def count() -> int:

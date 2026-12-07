@@ -17,6 +17,9 @@
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>
+    <p><a href="{{ FEEDBACK_URL }}" rel="noopener" target="_blank">Send feedback</a>
+      &middot; <a href="{{ url_for('about') }}">About</a>
+      &middot; Site built by <a href="https://shalomshore.com" rel="noopener" target="_blank">Shalom Shore</a></p>
     <p>Recipe tables use the format from Michael Chu's
       <a href="https://www.cookingforengineers.com/" rel="noopener">Cooking For Engineers</a>.
       Every recipe links to its original author &mdash; please read their full method there.</p>

@@ -3,6 +3,7 @@
 {% block content %}
 <h1>Share a recipe</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p class="notice mains"><strong>Main dishes only, please.</strong> ADHDinner is for dinner entr&eacute;es &mdash; no desserts, snacks, drinks or sides.</p>
 {% if fetch_failed %}
 <p class="notice">We kept your link below, so you don't need to type it again. Open
   &ldquo;Paste the recipe instead&rdquo;, paste the recipe text, and press <strong>Make the table</strong>.</p>

@@ -103,3 +103,14 @@ details.edit { border: 2px solid var(--line); border-radius: 8px; padding: .25re
 .resources { list-style: none; padding: 0; }
 .resources li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
 .resources .quiet { display: block; }
+.list li.has-thumb { display: flex; gap: .75rem; align-items: center; }
+.list .thumb { display: block; width: 88px; height: 88px; object-fit: cover; border-radius: 8px; background: var(--line); }
+.list .thumb-link { flex: none; }
+.list .list-body { min-width: 0; }
+.list-title { font-weight: 700; }
+.list-meta { display: block; font-size: .9rem; }
+.list .badges { margin: .25rem 0 0; }
+.resource-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.resource-cols h3 { margin: 0 0 .25rem; }
+.credit { margin-top: 2rem; text-align: center; color: var(--quiet); }
+@media (max-width: 600px) { .resource-cols { grid-template-columns: 1fr; gap: 0; } }

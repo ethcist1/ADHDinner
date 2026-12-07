@@ -183,3 +183,41 @@ def test_about_page(client):
     assert "decision fatigue" in page and "Resources" in page
     assert 'href="https://www.reddit.com/r/ADHD/"' in page and 'href="https://www.youtube.com/@HowtoADHD"' in page
     assert 'href="/about"' in client.get("/").get_data(as_text=True)
+
+
+FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe0Vfloptp1KFf5ue1PLbJhNZ45oQTNqByRBxZn40HC-zcMqA/viewform?usp=header"
+
+
+def test_all_recipes_shows_info(client):
+    client.post("/save", data={"title": "Soup", "url": "https://example.com/a", "ingredients": "1 onion",
+                               "steps": "Fry the onion.", "prep_time": "10 min", "cook_time": "20 min",
+                               "servings": "4", "source_name": "Example Eats", "tags": "vegan"})
+    client.post("/save", data={"title": "Plain", "url": "https://example.com/b", "ingredients": "1 egg",
+                               "steps": "Fry the egg."})
+    page = client.get("/all").get_data(as_text=True)
+    assert "Prep 10 min · Cook 20 min · Serves 4 · Example Eats" in page
+    assert "Vegan" in page and "Vegetarian" in page
+    assert "Plain" in page
+
+
+def test_feedback_credit_roadmap_and_resources(client):
+    about = client.get("/about").get_data(as_text=True)
+    assert f'href="{FORM_URL}"' in about
+    assert 'href="https://shalomshore.com"' in about and "Shalom Shore" in about
+    assert "Roadmap" in about and "save your favorite recipes" in about
+    for text in ("ADHD</h3>", "General cooking</h3>", "Depression Cooking", "Good and Cheap",
+                 "https://www.budgetbytes.com/", "https://leannebrown.com/"):
+        assert text in about
+    for path in ("/", "/all", "/add"):  # footer is on every page
+        footer = client.get(path).get_data(as_text=True)
+        assert f'href="{FORM_URL}"' in footer and "Site built by" in footer
+
+
+def test_submission_asks_for_mains_only(client):
+    assert "Main dishes only" in client.get("/add").get_data(as_text=True)
+
+
+def test_preview_title_label_has_no_word_recipe(client, monkeypatch):
+    monkeypatch.setattr("adhdinner.app.fetch_recipe", fake_fetch)
+    page = client.post("/preview", data={"url": "https://example.com/soup"}).get_data(as_text=True)
+    assert "Recipe title" not in page and 'class="title-field">Title' in page

@@ -43,6 +43,15 @@ def ingredient_html(text: str) -> Markup:
     return Markup("".join(out))
 
 
+FEEDBACK_URL = ("https://docs.google.com/forms/d/e/1FAIpQLSe0Vfloptp1KFf5ue1PLbJhNZ45oQTNqByRBxZn40HC-zcMqA"
+                "/viewform?usp=header")
+
+
+@app.context_processor
+def _site_links():
+    return {"FEEDBACK_URL": FEEDBACK_URL}
+
+
 def _lines(text: str) -> list[str]:
     return [line.strip() for line in (text or "").splitlines() if line.strip()]
 

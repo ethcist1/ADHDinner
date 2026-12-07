@@ -1,0 +1,23 @@
+# Change `app` to a unique name if "adhdinner" is taken (or let `fly launch --no-deploy --copy-config` rename it).
+app = "adhdinner"
+primary_region = "iad"   # pick the region closest to your users: `fly platform regions`
+
+[build]
+
+[env]
+  ADHDINNER_DB = "/data/adhdinner.db"
+
+[mounts]
+  source = "adhdinner_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

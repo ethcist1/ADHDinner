@@ -18,20 +18,47 @@
       next to the ingredients it uses, so you never have to bounce between an ingredient list and a method.</li>
   </ul>
 
-  <p>Have an easy recipe you rely on? <a href="{{ url_for('add') }}">Share it</a>. This site only works because
+  <p>Have an easy main dish you rely on? <a href="{{ url_for('add') }}">Share it</a>. This site only works because
     people do.</p>
 
   <p class="quiet">The table format comes from Michael Chu's
     <a href="https://www.cookingforengineers.com/" rel="noopener">Cooking For Engineers</a>. Every recipe links back to
     its original author, so please go there for the full method.</p>
 
-  <h2 id="resources">Resources</h2>
-  <ul class="resources">
-    <li><a href="https://www.reddit.com/r/ADHD/" rel="noopener nofollow" target="_blank">r/ADHD on Reddit &rarr;</a>
-      <span class="quiet">A big community of people with ADHD sharing tips, stories and support.</span></li>
-    <li><a href="https://www.youtube.com/@HowtoADHD" rel="noopener nofollow" target="_blank">How to ADHD on YouTube &rarr;</a>
-      <span class="quiet">Jessica McCabe's popular channel with practical ideas for living with ADHD.</span></li>
+  <h2>Roadmap</h2>
+  <ul class="points">
+    <li><strong>Coming soon:</strong> save your favorite recipes, so you can find your go-to dinners again.</li>
   </ul>
+
+  <h2 id="feedback">Feedback</h2>
+  <p>Found a bug, have an idea, or a recipe that came out wrong?
+    <a href="{{ FEEDBACK_URL }}" rel="noopener" target="_blank">Tell us what you think &rarr;</a></p>
+
+  <h2 id="resources">Resources</h2>
+  <div class="resource-cols">
+    <section>
+      <h3>ADHD</h3>
+      <ul class="resources">
+        <li><a href="https://www.reddit.com/r/ADHD/" rel="noopener nofollow" target="_blank">r/ADHD on Reddit &rarr;</a>
+          <span class="quiet">A big community of people with ADHD sharing tips, stories and support.</span></li>
+        <li><a href="https://www.youtube.com/@HowtoADHD" rel="noopener nofollow" target="_blank">How to ADHD on YouTube &rarr;</a>
+          <span class="quiet">Jessica McCabe's popular channel with practical ideas for living with ADHD.</span></li>
+      </ul>
+    </section>
+    <section>
+      <h3>General cooking</h3>
+      <ul class="resources">
+        <li><a href="https://www.simonandschuster.com/books/Depression-Cooking/Sonali-Menezes/9781770418431" rel="noopener nofollow" target="_blank">Depression Cooking &rarr;</a>
+          <span class="quiet">A book by Sonali Menezes: easy, non-judgmental recipes for hard days.</span></li>
+        <li><a href="https://leannebrown.com/" rel="noopener nofollow" target="_blank">Good and Cheap, by Leanne Brown &rarr;</a>
+          <span class="quiet">A cookbook for eating well on a tight budget, free to download from the author.</span></li>
+        <li><a href="https://www.budgetbytes.com/" rel="noopener nofollow" target="_blank">Budget Bytes &rarr;</a>
+          <span class="quiet">Affordable recipes and meal planning.</span></li>
+      </ul>
+    </section>
+  </div>
   <p class="quiet">These are community and educational resources, not medical advice.</p>
+
+  <p class="credit">Site built by <a href="https://shalomshore.com" rel="noopener" target="_blank">Shalom Shore</a>.</p>
 </article>
 {% endblock %}
