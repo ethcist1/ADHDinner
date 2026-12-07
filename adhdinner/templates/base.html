@@ -28,14 +28,14 @@
   <meta property="og:description" content="{{ og_desc }}">
   <meta property="og:url" content="{{ request.base_url }}">
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
-  <meta name="twitter:card" content="{{ 'summary' if og_image.endswith('/og-image.png') else 'summary_large_image' }}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ og_title }}">
   <meta name="twitter:description" content="{{ og_desc }}">
   {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
 </head>
 <body>
   <header>
-    <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" width="48" height="48" alt="">ADHDinner</a>
+    <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='adhdinner-logo.png') }}" width="104" height="79" alt="ADHDinner"></a>
     <nav>
       <a href="{{ url_for('add') }}">Share a recipe</a>
       <a href="{{ url_for('browse') }}">All recipes</a>
