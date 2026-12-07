@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Thank you! &middot; ADHDinner{% endblock %}
+{% block content %}
+<canvas id="confetti" aria-hidden="true"></canvas>
+<section class="hero thanks">
+  <p class="big-emoji" aria-hidden="true">🎉</p>
+  <h1>Thank you!</h1>
+  <p><strong>{{ recipe.title }}</strong> is now on ADHDinner. Someone who can't decide what to cook tonight will be glad you shared it.</p>
+  <p class="actions center">
+    <a class="button" href="{{ url_for('show', recipe_id=recipe.id) }}">View the recipe</a>
+    <a class="button secondary" href="{{ url_for('add') }}">Share another one</a>
+  </p>
+</section>
+<script src="{{ url_for('static', filename='confetti.js') }}"></script>
+{% endblock %}

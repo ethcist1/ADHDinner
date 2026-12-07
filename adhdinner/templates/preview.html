@@ -2,17 +2,20 @@
 {% from "_table.html" import recipe_table %}
 {% block title %}Review &middot; ADHDinner{% endblock %}
 {% block content %}
-{% set needs_fix = not recipe.title or not recipe.source_url %}
+{% set needs_fix = not recipe.source_url %}
 <p class="review">Please review to make sure this looks correct.</p>
 
 <form method="post" class="stack">
-  <h1>{{ recipe.title or "Untitled recipe" }}</h1>
-  {% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+  <label class="title-field">Recipe title
+    <input type="text" name="title" value="{{ recipe.title }}" placeholder="Name this recipe" required>
+  </label>
 
   {% if recipe.source_url %}
   <p class="source">Original recipe: <a href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">{{ recipe.source_url }}</a></p>
   <input type="hidden" name="url" value="{{ recipe.source_url }}">
   {% endif %}
+
+  {% if recipe.image_url %}<img class="photo" src="{{ recipe.image_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
 
   {% if view %}{{ recipe_table(view) }}{% endif %}
 
@@ -29,13 +32,15 @@
       calls an ingredient by a different name. Change the lists below, then press <strong>Rebuild table</strong>.
       Your step text is only used to build the table; it is never saved or shown.</p>
     <div class="stack">
-      <label>Title <input type="text" name="title" value="{{ recipe.title }}" required></label>
       {% if not recipe.source_url %}
       <label>Link to the original recipe (required)
         <input type="url" name="url" value="" placeholder="https://..." required></label>
       {% endif %}
-      <label>Photo link (optional &mdash; clear it to remove the photo)
+      <label>Photo link (optional)
         <input type="url" name="image_url" value="{{ recipe.image_url }}" placeholder="https://..."></label>
+      <p class="hint">To add a photo: open the original recipe, right-click the photo (on a phone, press and hold it)
+        and choose <strong>Copy image address</strong> (or <strong>Copy image link</strong>). Then paste it into the box above.
+        Clear the box to remove the photo.</p>
       <label>Site name <input type="text" name="source_name" value="{{ recipe.source_name }}"></label>
       <div class="row">
         <label>Serves <input type="text" name="servings" value="{{ recipe.servings }}"></label>

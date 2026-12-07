@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About &middot; ADHDinner{% endblock %}
+{% block content %}
+<article class="about">
+  <h1>About ADHDinner</h1>
+
+  <p class="lead-left">Nobody likes deciding what's for dinner. If you have ADHD, or you're dealing with other mental
+    health struggles, it can be even harder. Choosing, planning and getting started all lean on executive function,
+    and that's often the first thing to run out at the end of a long day.</p>
+
+  <h2>How this site helps</h2>
+  <ul class="points">
+    <li><strong>Simple recipes from other people.</strong> Everything here is shared by people who know what
+      a low-energy evening feels like. Easy is the whole point.</li>
+    <li><strong>Less decision fatigue.</strong> Press one button and we suggest one recipe. No endless scrolling,
+      no comparing twenty options.</li>
+    <li><strong>No jumping back and forth.</strong> Recipes are laid out as a table, with each step sitting right
+      next to the ingredients it uses, so you never have to bounce between an ingredient list and a method.</li>
+  </ul>
+
+  <p>Have an easy recipe you rely on? <a href="{{ url_for('add') }}">Share it</a>. This site only works because
+    people do.</p>
+
+  <p class="quiet">The table format comes from Michael Chu's
+    <a href="https://www.cookingforengineers.com/" rel="noopener">Cooking For Engineers</a>. Every recipe links back to
+    its original author, so please go there for the full method.</p>
+
+  <h2 id="resources">Resources</h2>
+  <ul class="resources">
+    <li><a href="https://www.reddit.com/r/ADHD/" rel="noopener nofollow" target="_blank">r/ADHD on Reddit &rarr;</a>
+      <span class="quiet">A big community of people with ADHD sharing tips, stories and support.</span></li>
+    <li><a href="https://www.youtube.com/@HowtoADHD" rel="noopener nofollow" target="_blank">How to ADHD on YouTube &rarr;</a>
+      <span class="quiet">Jessica McCabe's popular channel with practical ideas for living with ADHD.</span></li>
+  </ul>
+  <p class="quiet">These are community and educational resources, not medical advice.</p>
+</article>
+{% endblock %}

@@ -2,14 +2,18 @@
 {% block content %}
 <section class="hero">
   <h1>Don't know what to cook?</h1>
-  <p>One recipe. No scrolling. Just press the button.</p>
-  <a class="button big" href="{{ url_for('random_recipe') }}">Pick for me</a>
-  <p class="quiet">Or pick from:
+  <p class="lead">Click the button and we'll choose an easy recipe for you at random, formatted to diminish distractions.</p>
+  <a class="button big" href="{{ url_for('random_recipe') }}"><span class="icon" aria-hidden="true">🍽️</span> What's for dinner?</a>
+  <p class="quiet diet-row">Or pick from:
     {% for slug, label in tags.items() %}<a class="chip" href="{{ url_for('random_recipe', diet=slug) }}">{{ label }}</a>{% endfor %}
   </p>
+
+  <div class="share-row">
+    <a class="button secondary" href="{{ url_for('add') }}">Share a recipe</a>
+    <a class="textlink" href="{{ url_for('browse') }}">All recipes</a>
+  </div>
   <p class="quiet">
-    {% if count %}{{ count }} recipe{{ '' if count == 1 else 's' }} so far.{% else %}No recipes yet &mdash; be the first.{% endif %}
-    <a href="{{ url_for('add') }}">Add one</a> &middot; <a href="{{ url_for('browse') }}">see them all</a>
+    {% if count %}{{ count }} recipe{{ '' if count == 1 else 's' }} so far, all shared by people like you.{% else %}No recipes yet &mdash; be the first to share one.{% endif %}
   </p>
 </section>
 {% endblock %}

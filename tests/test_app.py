@@ -31,7 +31,12 @@ def test_submit_by_url_then_random(client, monkeypatch):
         "steps": "\n".join(fake_fetch("x").steps), "submitted_by": "Sam",
         "image_url": fake_fetch("x").image_url, "prep_time": "20 min",
     }
-    location = client.post("/save", data=form).headers["Location"]
+    thanks = client.post("/save", data=form).headers["Location"]
+    assert thanks.endswith("/thanks/1")
+    thanks_page = client.get(thanks).get_data(as_text=True)
+    assert "Thank you!" in thanks_page and "confetti.js" in thanks_page
+    assert 'href="/r/1"' in thanks_page and 'href="/add"' in thanks_page and "Share another one" in thanks_page
+    location = thanks.replace("/thanks/", "/r/")
     page = client.get(location).get_data(as_text=True)
     assert "serve hot" in page and 'href="https://example.com/soup"' in page
     assert "Full recipe at Example Eats" in page
@@ -53,9 +58,11 @@ def test_failed_fetch_asks_for_paste(client, monkeypatch):
     def fail(url, timeout=15):
         raise parse.FetchError("Couldn't fetch that page (HTTPError).")
     monkeypatch.setattr("adhdinner.app.fetch_recipe", fail)
-    resp = client.post("/preview", data={"url": "https://example.com/blocked"})
+    resp = client.post("/preview", data={"url": "https://example.com/blocked", "submitted_by": "Sam"})
     assert resp.status_code == 422
-    assert "Paste the recipe instead" in resp.get_data(as_text=True)
+    body = resp.get_data(as_text=True)
+    assert "Paste the recipe instead" in body
+    assert 'value="https://example.com/blocked"' in body and 'value="Sam"' in body  # kept for the paste route
 
     paste = (FIXTURES / "pancakes_paste.txt").read_text(encoding="utf-8")
     page = client.post("/preview", data={"url": "https://example.com/blocked", "pasted": paste}).get_data(as_text=True)
@@ -154,3 +161,25 @@ def test_only_the_ingredient_name_is_bold():
     assert str(ingredient_html("1 2/3 cups / 250g peeled garlic cloves (50–60), roughly chopped")) == \
         "1 2/3 <em>cups</em> / 250g peeled <strong>garlic</strong> <strong>cloves</strong> (50–60), roughly chopped"
     assert "<script>" not in str(ingredient_html("1 <script>onion</script>"))
+
+
+def test_preview_has_title_above_link_and_photo_instructions(client, monkeypatch):
+    monkeypatch.setattr("adhdinner.app.fetch_recipe", fake_fetch)
+    page = client.post("/preview", data={"url": "https://example.com/soup"}).get_data(as_text=True)
+    assert 'name="title" value="50 Clove Garlic Soup"' in page
+    assert page.index('name="title"') < page.index("Original recipe:")
+    assert page.index('name="title"') < page.index("<summary>")  # title is not hidden in the edit box
+    assert "Copy image address" in page
+
+
+def test_home_page_copy(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "What's for dinner?" in page and "Share a recipe" in page and "All recipes" in page
+    assert "diminish distractions" in page
+
+
+def test_about_page(client):
+    page = client.get("/about").get_data(as_text=True)
+    assert "decision fatigue" in page and "Resources" in page
+    assert 'href="https://www.reddit.com/r/ADHD/"' in page and 'href="https://www.youtube.com/@HowtoADHD"' in page
+    assert 'href="/about"' in client.get("/").get_data(as_text=True)

@@ -77,6 +77,11 @@ def home():
     return render_template("home.html", count=db.count(), tags=db.TAGS)
 
 
+@app.get("/about")
+def about():
+    return render_template("about.html")
+
+
 @app.get("/random")
 def random_recipe():
     diet = request.args.get("diet")
@@ -149,13 +154,15 @@ def preview():
         try:
             recipe = fetch_recipe(url)
         except FetchError as exc:
-            return render_template("add.html", url=url, error=str(exc)), 422
+            return render_template("add.html", url=url, error=str(exc), pasted=pasted,
+                                   submitted_by=form.get("submitted_by", ""), fetch_failed=True), 422
     else:
-        return render_template("add.html", error="Paste a link or the recipe text."), 422
+        return render_template("add.html", error="Paste a link or the recipe text.",
+                               submitted_by=form.get("submitted_by", "")), 422
 
     if not recipe.ingredients or not recipe.steps:
         return render_template(
-            "add.html", url=url, pasted=pasted,
+            "add.html", url=url, pasted=pasted, submitted_by=form.get("submitted_by", ""),
             error="Couldn't find both an ingredients list and the steps. "
                   "Make sure your paste includes the 'Ingredients' and "
                   "'Instructions' headings.",
@@ -197,4 +204,12 @@ def save():
         submitted_by=form.get("submitted_by", "").strip()[:60],
         tags=",".join(_clean_tags(form.getlist("tags"))),
     )
-    return redirect(url_for("show", recipe_id=recipe_id))
+    return redirect(url_for("thanks", recipe_id=recipe_id))
+
+
+@app.get("/thanks/<int:recipe_id>")
+def thanks(recipe_id: int):
+    recipe = db.get(recipe_id)
+    if recipe is None:
+        abort(404)
+    return render_template("thanks.html", recipe=recipe)

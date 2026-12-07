@@ -1,23 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Add a recipe &middot; ADHDinner{% endblock %}
+{% block title %}Share a recipe &middot; ADHDinner{% endblock %}
 {% block content %}
-<h1>Add a recipe</h1>
+<h1>Share a recipe</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if fetch_failed %}
+<p class="notice">We kept your link below, so you don't need to type it again. Open
+  &ldquo;Paste the recipe instead&rdquo;, paste the recipe text, and press <strong>Make the table</strong>.</p>
+{% endif %}
 
 <form method="post" action="{{ url_for('preview') }}" class="stack">
   <label>Link to the recipe
-    <input type="url" name="url" value="{{ url or '' }}" placeholder="https://..." autofocus>
+    <input type="url" name="url" value="{{ url or '' }}" placeholder="https://..." {% if not fetch_failed %}autofocus{% endif %}>
   </label>
 
   <details {% if error or pasted %}open{% endif %}>
     <summary>Paste the recipe instead</summary>
     <p class="quiet">On the recipe page, select all (Ctrl/Cmd+A), copy, and paste here.
-      Keep the &ldquo;Ingredients&rdquo; and &ldquo;Instructions&rdquo; headings. Still add the link above so people can find the original.</p>
-    <textarea name="pasted" rows="10">{{ pasted or '' }}</textarea>
+      Keep the &ldquo;Ingredients&rdquo; and &ldquo;Instructions&rdquo; headings. Keep the link above too, so people can find the original.</p>
+    <textarea name="pasted" rows="10" {% if fetch_failed %}autofocus{% endif %}>{{ pasted or '' }}</textarea>
   </details>
 
   <label>Your name (optional)
-    <input type="text" name="submitted_by" maxlength="60">
+    <input type="text" name="submitted_by" maxlength="60" value="{{ submitted_by or '' }}">
   </label>
   <button class="button" type="submit">Make the table</button>
 </form>

@@ -13,6 +13,6 @@
   {% endfor %}
 </ul>
 {% else %}
-<p>{% if diet %}No {{ tags[diet]|lower }} recipes yet. {% endif %}Nothing here yet. <a href="{{ url_for('add') }}">Add the first recipe.</a></p>
+<p>{% if diet %}No {{ tags[diet]|lower }} recipes yet. {% endif %}Nothing here yet. <a href="{{ url_for('add') }}">Share the first recipe.</a></p>
 {% endif %}
 {% endblock %}
