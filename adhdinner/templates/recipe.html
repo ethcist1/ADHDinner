@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_table.html" import recipe_table %}
+{% block title %}{{ recipe.title }} &middot; ADHDinner{% endblock %}
+{% block content %}
+<h1>{{ recipe.title }}</h1>
+<p class="meta">
+  {% if recipe.servings %}Serves {{ recipe.servings }}{% endif %}
+  {% if recipe.prep_time %}&middot; Prep {{ recipe.prep_time }}{% endif %}
+  {% if recipe.cook_time %}&middot; Cook {{ recipe.cook_time }}{% endif %}
+  {% if recipe.submitted_by %}&middot; Shared by {{ recipe.submitted_by }}{% endif %}
+</p>
+
+{% if view %}{{ recipe_table(view) }}{% else %}<p>This recipe has no table.</p>{% endif %}
+
+<p class="actions">
+  <a class="button" href="{{ recipe.source_url }}" rel="noopener nofollow" target="_blank">Full recipe at {{ source_label }}</a>
+  <a class="button secondary" href="{{ url_for('random_recipe', **{'not': recipe.id}) }}">Pick again</a>
+</p>
+{% endblock %}

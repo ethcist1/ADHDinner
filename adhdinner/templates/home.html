@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Don't know what to cook?</h1>
+  <p>One recipe. No scrolling. Just press the button.</p>
+  <a class="button big" href="{{ url_for('random_recipe') }}">Pick for me</a>
+  <p class="quiet">
+    {% if count %}{{ count }} recipe{{ '' if count == 1 else 's' }} so far.{% else %}No recipes yet &mdash; be the first.{% endif %}
+    <a href="{{ url_for('add') }}">Add one</a> &middot; <a href="{{ url_for('browse') }}">see them all</a>
+  </p>
+</section>
+{% endblock %}

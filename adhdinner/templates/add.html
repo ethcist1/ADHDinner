@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add a recipe &middot; ADHDinner{% endblock %}
+{% block content %}
+<h1>Add a recipe</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="{{ url_for('preview') }}" class="stack">
+  <label>Link to the recipe
+    <input type="url" name="url" value="{{ url or '' }}" placeholder="https://..." autofocus>
+  </label>
+
+  <details {% if error or pasted %}open{% endif %}>
+    <summary>Paste the recipe instead</summary>
+    <p class="quiet">On the recipe page, select all (Ctrl/Cmd+A), copy, and paste here.
+      Keep the &ldquo;Ingredients&rdquo; and &ldquo;Instructions&rdquo; headings. Still add the link above so people can find the original.</p>
+    <textarea name="pasted" rows="10">{{ pasted or '' }}</textarea>
+  </details>
+
+  <label>Your name (optional)
+    <input type="text" name="submitted_by" maxlength="60">
+  </label>
+  <button class="button" type="submit">Make the table</button>
+</form>
+{% endblock %}

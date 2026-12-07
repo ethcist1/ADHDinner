@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ADHDinner{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('home') }}">ADHDinner</a>
+    <nav>
+      <a href="{{ url_for('add') }}">Add a recipe</a>
+      <a href="{{ url_for('browse') }}">All recipes</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>
+    <p>Recipe tables use the format from Michael Chu's
+      <a href="https://www.cookingforengineers.com/" rel="noopener">Cooking For Engineers</a>.
+      Every recipe links to its original author &mdash; please read their full method there.</p>
+  </footer>
+</body>
+</html>

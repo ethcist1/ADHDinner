@@ -1,0 +1,15 @@
+{% macro recipe_table(view) %}
+{% if view.notes %}
+<div class="notes">
+  <strong>Before you start</strong>
+  <ul>{% for note in view.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="table-wrap">
+  <table class="cfe">
+    {% for row in view.rows %}
+    <tr>{% for c in row %}<td class="{{ c.kind }}"{% if c.rowspan > 1 %} rowspan="{{ c.rowspan }}"{% endif %}{% if c.colspan > 1 %} colspan="{{ c.colspan }}"{% endif %}>{{ c.text }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+</div>
+{% endmacro %}

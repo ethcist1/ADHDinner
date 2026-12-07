@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}All recipes &middot; ADHDinner{% endblock %}
+{% block content %}
+<h1>All recipes</h1>
+{% if recipes %}
+<ul class="list">
+  {% for r in recipes %}
+  <li><a href="{{ url_for('show', recipe_id=r.id) }}">{{ r.title }}</a>{% if r.source_name %} <span class="quiet">&middot; {{ r.source_name }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Nothing here yet. <a href="{{ url_for('add') }}">Add the first recipe.</a></p>
+{% endif %}
+{% endblock %}
